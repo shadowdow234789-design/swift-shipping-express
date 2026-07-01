@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { createRouter, publicQuery } from "./middleware";
 import { getDb } from "./queries/connection";
-import { quoteRequests } from "@db/schema";
+import { quoteRequests } from "../db/schema";
 
 export const shippingQuoteRouter = createRouter({
   create: publicQuery

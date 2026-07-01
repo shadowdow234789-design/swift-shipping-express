@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { trpc } from '@/providers/trpc'
-import { useAuth } from '@/hooks/useAuth'
 
 const vertexShader = `
 varying vec2 vUv;
@@ -69,18 +68,7 @@ export default function Hero() {
     message: '',
   })
 
-  const { user } = useAuth()
 
-  // Pre-fill name and email from authenticated user
-  useEffect(() => {
-    if (user) {
-      setFormData((prev) => ({
-        ...prev,
-        name: user.name || prev.name,
-        email: user.email || prev.email,
-      }))
-    }
-  }, [user])
 
   const createQuote = trpc.shippingQuote.create.useMutation({
     onSuccess: () => {
@@ -391,11 +379,19 @@ export default function Hero() {
 }
 
 function Row({ children }: { children: React.ReactNode }) {
+  const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 768)
+
+  useEffect(() => {
+    const handleResize = () => setIsDesktop(window.innerWidth >= 768)
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
   return (
     <div
       style={{
         display: 'grid',
-        gridTemplateColumns: '1fr 1fr',
+        gridTemplateColumns: isDesktop ? '1fr 1fr' : '1fr',
         gap: '20px',
       }}
     >

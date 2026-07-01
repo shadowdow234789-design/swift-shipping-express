@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { services } from '../data/services'
 import { trpc } from '@/providers/trpc'
-import { useAuth } from '@/hooks/useAuth'
 
 interface ServiceDetailProps {
   serviceId: string
@@ -28,7 +27,6 @@ export default function ServiceDetail({ serviceId, onBack }: ServiceDetailProps)
   const service = services.find((s) => s.id === serviceId)
   const [hovered, setHovered] = useState(false)
   const [quoteStatus, setQuoteStatus] = useState<'idle' | 'quoted'>('idle')
-  const { user, isLoading: authLoading } = useAuth()
 
   const createQuote = trpc.shippingQuote.create.useMutation({
     onSuccess: () => {
@@ -38,42 +36,16 @@ export default function ServiceDetail({ serviceId, onBack }: ServiceDetailProps)
 
   const handleQuoteRequest = () => {
     if (!service) return
-    if (!user) {
-      // Store intended quote in sessionStorage, redirect to login
-      sessionStorage.setItem('pending_quote_service_id', service.id)
-      sessionStorage.setItem('pending_quote_service_title', service.title)
-      window.location.href = getOAuthUrl()
-      return
-    }
     createQuote.mutate({
       origin: '',
       destination: '',
       weight: '',
       serviceType: service.title,
       serviceId: service.id,
-      fullName: user.name || '',
-      email: user.email || '',
+      fullName: '',
+      email: '',
     })
   }
-
-  // Check for pending quote after OAuth redirect
-  useEffect(() => {
-    const pendingServiceId = sessionStorage.getItem('pending_quote_service_id')
-    const pendingServiceTitle = sessionStorage.getItem('pending_quote_service_title')
-    if (pendingServiceId && pendingServiceTitle && user && serviceId === pendingServiceId) {
-      sessionStorage.removeItem('pending_quote_service_id')
-      sessionStorage.removeItem('pending_quote_service_title')
-      createQuote.mutate({
-        origin: '',
-        destination: '',
-        weight: '',
-        serviceType: pendingServiceTitle,
-        serviceId: pendingServiceId,
-        fullName: user.name || '',
-        email: user.email || '',
-      })
-    }
-  }, [user, serviceId])
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' })
@@ -377,7 +349,7 @@ export default function ServiceDetail({ serviceId, onBack }: ServiceDetailProps)
           ) : (
             <button
               onClick={handleQuoteRequest}
-              disabled={createQuote.isPending || authLoading}
+              disabled={createQuote.isPending}
               onMouseEnter={() => setHovered(true)}
               onMouseLeave={() => setHovered(false)}
               style={{
@@ -389,11 +361,11 @@ export default function ServiceDetail({ serviceId, onBack }: ServiceDetailProps)
                 backgroundColor: hovered ? '#000000' : '#ffffff',
                 border: '1px solid #000000',
                 padding: '16px 24px',
-                cursor: (createQuote.isPending || authLoading) ? 'wait' : 'pointer',
+                cursor: createQuote.isPending ? 'wait' : 'pointer',
                 textTransform: 'uppercase',
                 transition: 'all 0.25s ease',
                 fontFamily: '"Helvetica Neue", sans-serif',
-                opacity: (createQuote.isPending || authLoading) ? 0.6 : 1,
+                opacity: createQuote.isPending ? 0.6 : 1,
               }}
             >
               {createQuote.isPending ? 'Submitting...' : 'Request a Quote'}

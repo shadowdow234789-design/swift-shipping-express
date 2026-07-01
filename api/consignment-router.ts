@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { createRouter, publicQuery, authedQuery } from "./middleware";
+import { createRouter, publicQuery } from "./middleware";
 import { getDb } from "./queries/connection";
-import { consignments, consignmentStatusUpdates } from "@db/schema";
+import { consignments, consignmentStatusUpdates } from "../db/schema";
 import { asc, desc, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 

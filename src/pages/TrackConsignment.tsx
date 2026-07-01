@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { trpc } from "@providers/trpc";
 import { useParams } from "react-router-dom";
 
@@ -28,6 +28,13 @@ export default function TrackConsignment() {
   const { trackingCode } = useParams<{ trackingCode?: string }>();
   const [inputCode, setInputCode] = useState(trackingCode || "");
   const [searchCode, setSearchCode] = useState(trackingCode || "");
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
   
   const trackQuery = trpc.consignment.track.useQuery(
     { trackingCode: searchCode },
@@ -72,7 +79,7 @@ export default function TrackConsignment() {
           backdropFilter: "blur(24px)",
           boxShadow: "0 8px 32px rgba(0, 150, 255, 0.12), 0 0 20px rgba(0, 180, 255, 0.08), inset 0 0 20px rgba(255, 255, 255, 0.05)"
         }}>
-          <form onSubmit={handleSearch} style={{ display: "flex", gap: "12px" }}>
+          <form onSubmit={handleSearch} style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: "12px" }}>
             <input
               type="text"
               placeholder="Enter tracking code"

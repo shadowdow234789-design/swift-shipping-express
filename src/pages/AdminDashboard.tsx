@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { trpc } from "@providers/trpc";
 import { Toaster, toast } from "sonner";
 
@@ -16,6 +16,13 @@ const statusLabels: Record<string, string> = {
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<"list" | "create" | "details">("list");
   const [selectedConsignmentId, setSelectedConsignmentId] = useState<number | null>(null);
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
   
   const listQuery = trpc.consignment.list.useQuery();
   const createMutation = trpc.consignment.create.useMutation();
@@ -151,8 +158,10 @@ export default function AdminDashboard() {
                   marginBottom: "12px",
                   borderBottom: "1px solid rgba(0, 150, 255, 0.15)",
                   display: "flex",
+                  flexDirection: isMobile ? "column" : "row",
                   justifyContent: "space-between",
-                  alignItems: "center",
+                  alignItems: isMobile ? "flex-start" : "center",
+                  gap: "12px",
                   cursor: "pointer",
                   transition: "all 0.3s ease",
                   borderRadius: "12px"
@@ -181,7 +190,7 @@ export default function AdminDashboard() {
                     {consignment.customerName}
                   </p>
                 </div>
-                <div style={{ textAlign: "right" }}>
+                <div style={{ textAlign: isMobile ? "left" : "right" }}>
                   <span style={{
                     display: "inline-block",
                     padding: "6px 16px",
@@ -311,7 +320,7 @@ export default function AdminDashboard() {
                 />
               </div>
               
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: "16px" }}>
                 <div>
                   <label style={{ display: "block", fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "6px" }}>
                     Shipment Date (Optional)
@@ -372,7 +381,7 @@ export default function AdminDashboard() {
                 </div>
               </div>
               
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: "16px" }}>
                 <div>
                   <label style={{ display: "block", fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "6px" }}>
                     Weight
@@ -504,7 +513,7 @@ export default function AdminDashboard() {
                 />
               </div>
               
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: "16px" }}>
                 <div>
                   <label style={{ display: "block", fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "6px" }}>
                     Customer Email (Optional)
@@ -642,6 +651,13 @@ function ConsignmentDetails({ id, onBack, onUpdate }: { id: number; onBack: () =
   const updateStatusMutation = trpc.consignment.updateStatus.useMutation();
   const updateConsignmentMutation = trpc.consignment.update.useMutation();
   const [isEditing, setIsEditing] = useState(false);
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
   const [statusForm, setStatusForm] = useState({
     status: "IN_TRANSIT" as const,
     location: "",
@@ -730,7 +746,7 @@ function ConsignmentDetails({ id, onBack, onUpdate }: { id: number; onBack: () =
         ← Back to List
       </button>
       
-      <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "32px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "2fr 1fr", gap: "32px" }}>
         <div>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "24px" }}>
             <h2 style={{ fontSize: "28px", margin: 0 }}>
@@ -789,7 +805,7 @@ function ConsignmentDetails({ id, onBack, onUpdate }: { id: number; onBack: () =
                 />
               </div>
               
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: "16px" }}>
                 <div>
                   <label style={{ display: "block", fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "6px" }}>
                     Origin
@@ -850,7 +866,7 @@ function ConsignmentDetails({ id, onBack, onUpdate }: { id: number; onBack: () =
                 </div>
               </div>
               
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: "16px" }}>
                 <div>
                   <label style={{ display: "block", fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "6px" }}>
                     Shipment Date
@@ -911,7 +927,7 @@ function ConsignmentDetails({ id, onBack, onUpdate }: { id: number; onBack: () =
                 </div>
               </div>
               
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: "16px" }}>
                 <div>
                   <label style={{ display: "block", fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "6px" }}>
                     Weight

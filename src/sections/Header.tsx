@@ -13,8 +13,18 @@ export default function Header({ scrollRef, forceLight = false }: HeaderProps) {
   const [isCompact, setIsCompact] = useState(false)
   const [overHeroRaw, setOverHeroRaw] = useState(true)
   const [isVisible, setIsVisible] = useState(true)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const lastScrollY = useRef(0)
   const rafRef = useRef<number>(0)
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   useEffect(() => {
     const check = () => {
@@ -41,9 +51,11 @@ export default function Header({ scrollRef, forceLight = false }: HeaderProps) {
   const handleNavClick = (index: number, e: React.MouseEvent) => {
     const targetId = sectionIds[index]
     if (targetId.startsWith('/')) {
+      setMobileMenuOpen(false)
       return
     }
     e.preventDefault()
+    setMobileMenuOpen(false)
     const target = document.querySelector(targetId)
     if (target) {
       target.scrollIntoView({ behavior: 'smooth' })
@@ -66,7 +78,7 @@ export default function Header({ scrollRef, forceLight = false }: HeaderProps) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '0 clamp(20px, 4vw, 60px)',
+        padding: isMobile ? '0 16px' : '0 clamp(20px, 4vw, 60px)',
         transition:
           'height 0.4s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.4s ease, border-color 0.4s ease',
       }}
@@ -93,9 +105,9 @@ export default function Header({ scrollRef, forceLight = false }: HeaderProps) {
         className={overHero ? 'text-neon-pulse' : ''}
         style={{
           position: 'relative',
-          fontSize: '16px',
+          fontSize: isMobile ? '12px' : '16px',
           fontWeight: 600,
-          letterSpacing: '0.18em',
+          letterSpacing: isMobile ? '0.12em' : '0.18em',
           cursor: 'pointer',
           color: textColor,
           transition: 'color 0.4s ease',
@@ -108,34 +120,136 @@ export default function Header({ scrollRef, forceLight = false }: HeaderProps) {
         Swift<span style={{ fontWeight: 300 }}> Shipping Express</span>
       </div>
 
-      <nav style={{ position: 'relative', display: 'flex', alignItems: 'stretch', height: '100%' }}>
-        {navItems.map((item, i) => {
-          const targetId = sectionIds[i]
-          if (targetId.startsWith('/')) {
+      {/* Mobile Hamburger Menu Button */}
+      {isMobile && (
+        <button
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          style={{
+            position: 'relative',
+            background: 'transparent',
+            border: 'none',
+            cursor: 'pointer',
+            padding: '8px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '5px',
+            zIndex: 10,
+          }}
+        >
+          <span
+            style={{
+              width: '25px',
+              height: '2px',
+              backgroundColor: textColor,
+              transition: 'transform 0.3s ease, opacity 0.3s ease',
+              transform: mobileMenuOpen ? 'translateY(7px) rotate(45deg)' : 'none',
+            }}
+          />
+          <span
+            style={{
+              width: '25px',
+              height: '2px',
+              backgroundColor: textColor,
+              transition: 'opacity 0.3s ease',
+              opacity: mobileMenuOpen ? 0 : 1,
+            }}
+          />
+          <span
+            style={{
+              width: '25px',
+              height: '2px',
+              backgroundColor: textColor,
+              transition: 'transform 0.3s ease, opacity 0.3s ease',
+              transform: mobileMenuOpen ? 'translateY(-7px) rotate(-45deg)' : 'none',
+            }}
+          />
+        </button>
+      )}
+
+      {/* Desktop Nav */}
+      {!isMobile && (
+        <nav style={{ position: 'relative', display: 'flex', alignItems: 'stretch', height: '100%' }}>
+          {navItems.map((item, i) => {
+            const targetId = sectionIds[i]
+            if (targetId.startsWith('/')) {
+              return (
+                <Link 
+                  key={item} 
+                  to={targetId} 
+                  style={{ textDecoration: 'none', display: 'flex', alignItems: 'stretch' }}
+                >
+                  <NavItem
+                    label={item}
+                    overHero={overHero}
+                    onClick={() => {}}
+                  />
+                </Link>
+              )
+            }
             return (
-              <Link 
-                key={item} 
-                to={targetId} 
-                style={{ textDecoration: 'none', display: 'flex', alignItems: 'stretch' }}
-              >
-                <NavItem
-                  label={item}
-                  overHero={overHero}
-                  onClick={() => {}}
-                />
-              </Link>
+              <NavItem
+                key={item}
+                label={item}
+                overHero={overHero}
+                onClick={(e) => handleNavClick(i, e)}
+              />
             )
-          }
-          return (
-            <NavItem
-              key={item}
-              label={item}
-              overHero={overHero}
-              onClick={(e) => handleNavClick(i, e)}
-            />
-          )
-        })}
-      </nav>
+          })}
+        </nav>
+      )}
+
+      {/* Mobile Nav Menu */}
+      {isMobile && mobileMenuOpen && (
+        <nav
+          style={{
+            position: 'absolute',
+            top: '100%',
+            left: 0,
+            width: '100%',
+            background: overHero 
+              ? 'rgba(0, 0, 0, 0.95)' 
+              : 'rgba(255, 255, 255, 0.98)',
+            backdropFilter: 'blur(24px)',
+            WebkitBackdropFilter: 'blur(24px)',
+            display: 'flex',
+            flexDirection: 'column',
+            padding: '16px',
+            gap: '8px',
+            borderBottom: overHero
+              ? '1px solid rgba(0, 180, 255, 0.3)'
+              : '1px solid rgba(0, 150, 255, 0.2)',
+          }}
+        >
+          {navItems.map((item, i) => {
+            const targetId = sectionIds[i]
+            if (targetId.startsWith('/')) {
+              return (
+                <Link 
+                  key={item} 
+                  to={targetId} 
+                  style={{ textDecoration: 'none' }}
+                >
+                  <NavItem
+                    label={item}
+                    overHero={overHero}
+                    onClick={() => setMobileMenuOpen(false)}
+                    isMobile
+                  />
+                </Link>
+              )
+            }
+            return (
+              <NavItem
+                key={item}
+                label={item}
+                overHero={overHero}
+                onClick={(e) => handleNavClick(i, e)}
+                isMobile
+              />
+            )
+          })}
+        </nav>
+      )}
     </header>
   )
 }
@@ -144,10 +258,12 @@ function NavItem({
   label,
   overHero,
   onClick,
+  isMobile = false,
 }: {
   label: string
   overHero: boolean
   onClick: (e: React.MouseEvent) => void
+  isMobile?: boolean
 }) {
   const [hovered, setHovered] = useState(false)
 
@@ -163,11 +279,11 @@ function NavItem({
       style={{
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'center',
-        padding: '0 24px',
-        fontSize: '13px',
+        justifyContent: isMobile ? 'flex-start' : 'center',
+        padding: isMobile ? '12px 16px' : '0 24px',
+        fontSize: isMobile ? '14px' : '13px',
         fontWeight: 400,
-        letterSpacing: '0.08em',
+        letterSpacing: isMobile ? '0.1em' : '0.08em',
         backgroundColor: hovered ? hoverBg : 'transparent',
         color: hovered ? hoverFg : baseColor,
         border: 'none',
@@ -179,6 +295,8 @@ function NavItem({
         textShadow: hovered && overHero
           ? '0 0 10px rgba(0, 200, 255, 0.6), 0 0 20px rgba(0, 150, 255, 0.4)'
           : 'none',
+        width: isMobile ? '100%' : 'auto',
+        borderRadius: isMobile ? '8px' : '0',
       }}
     >
       {label}
