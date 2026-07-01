@@ -15,6 +15,7 @@ export default function Works({ scrollRef: _scrollRef, onSelectService }: WorksP
   const gridRef = useRef<HTMLDivElement>(null)
   const canvasRefs = useRef<(HTMLCanvasElement | null)[]>([])
   const imageLoadedRef = useRef<boolean[]>(new Array(services.length).fill(false))
+  const imageErrorRef = useRef<boolean[]>(new Array(services.length).fill(false))
   const imagesRef = useRef<(HTMLImageElement | null)[]>(new Array(services.length).fill(null))
   const strengthRef = useRef(0)
   const prevScrollYRef = useRef(0)
@@ -64,6 +65,9 @@ export default function Works({ scrollRef: _scrollRef, onSelectService }: WorksP
           }
           drawImage(canvas, img, 0, randsRef.current[i])
         }
+      }
+      img.onerror = () => {
+        imageErrorRef.current[i] = true
       }
       img.src = service.img
     })
@@ -215,6 +219,18 @@ function ServiceCard({
           backgroundColor: '#e5e5e5',
         }}
       >
+        <img
+          src={service.img}
+          alt={service.title}
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+          }}
+        />
         <canvas
           ref={(el) => setCanvasRef(el, index)}
           style={{
@@ -224,6 +240,7 @@ function ServiceCard({
             width: '100%',
             height: '100%',
             display: 'block',
+            zIndex: 1,
           }}
         />
       </div>
