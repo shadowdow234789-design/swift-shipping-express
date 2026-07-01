@@ -1,0 +1,166 @@
+/* Header Animations - Slide down with neon glow fade-in */
+@keyframes headerSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-100%) scale(0.95);
+    filter: blur(8px);
+  }
+  60% {
+    transform: translateY(15px) scale(1.02);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes headerSlideOut {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-100%) scale(0.95);
+    filter: blur(8px);
+  }
+}
+
+.header-animate-in {
+  animation: headerSlideIn 1s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+}
+
+.header-animate-out {
+  animation: headerSlideOut 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+}
+
+/* Footer Animations - Scale up from bottom with neon glow reveal */
+@keyframes footerSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(120px) scale(0.9);
+    filter: blur(10px);
+  }
+  50% {
+    opacity: 0.7;
+    transform: translateY(30px) scale(0.98);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes footerSlideDown {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(120px) scale(0.9);
+    filter: blur(10px);
+  }
+}
+
+.footer-animate-in {
+  animation: footerSlideUp 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+.footer-animate-out {
+  animation: footerSlideDown 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+/* Neon Glassmorphism - Enhanced styles */
+.glass-neon {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 
+    0 8px 32px rgba(0, 150, 255, 0.18),
+    0 0 20px rgba(0, 180, 255, 0.12),
+    0 0 40px rgba(0, 120, 255, 0.08),
+    inset 0 0 20px rgba(255, 255, 255, 0.08);
+}
+
+.glass-neon-dark {
+  background: rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(0, 180, 255, 0.25);
+  box-shadow: 
+    0 8px 32px rgba(0, 100, 255, 0.15),
+    0 0 20px rgba(0, 150, 255, 0.1),
+    0 0 40px rgba(0, 120, 255, 0.06),
+    inset 0 0 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Neon Glow Text */
+.neon-text {
+  text-shadow: 
+    0 0 10px rgba(0, 180, 255, 0.6),
+    0 0 20px rgba(0, 150, 255, 0.4),
+    0 0 30px rgba(0, 120, 255, 0.25),
+    0 0 40px rgba(0, 100, 255, 0.15);
+}
+
+/* Pulsing Neon Glow */
+@keyframes neonPulse {
+  0%, 100% {
+    box-shadow: 
+      0 8px 32px rgba(0, 150, 255, 0.18),
+      0 0 20px rgba(0, 180, 255, 0.12),
+      inset 0 0 20px rgba(255, 255, 255, 0.08);
+  }
+  50% {
+    box-shadow: 
+      0 8px 32px rgba(0, 180, 255, 0.22),
+      0 0 30px rgba(0, 200, 255, 0.16),
+      inset 0 0 20px rgba(255, 255, 255, 0.12);
+  }
+}
+
+.neon-pulse {
+  animation: neonPulse 3s ease-in-out infinite;
+}
+
+/* Enhanced body background for glass effect */
+body {
+  background: radial-gradient(circle at top left, rgba(0, 180, 255, 0.08) 0%, transparent 50%),
+              radial-gradient(circle at bottom right, rgba(120, 0, 255, 0.05) 0%, transparent 50%),
+              linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+}
+
+/* Smooth animated text glow effect */
+@keyframes textNeonPulse {
+  0%, 100% {
+    text-shadow: 0 0 10px rgba(0, 180, 255, 0.5), 0 0 20px rgba(0, 150, 255, 0.3), 0 0 30px rgba(0, 120, 255, 0.2);
+  }
+  50% {
+    text-shadow: 0 0 20px rgba(0, 200, 255, 0.8), 0 0 30px rgba(0, 180, 255, 0.5), 0 0 40px rgba(0, 150, 255, 0.3);
+  }
+}
+
+.text-neon-pulse {
+  animation: textNeonPulse 4s ease-in-out infinite;
+}
+
+/* Fallback for canvas */
+.canvas-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #0b0b0b 0%, #1a1a2e 50%, #16213e 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
