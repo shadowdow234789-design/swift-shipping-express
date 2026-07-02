@@ -4,24 +4,24 @@ import { useParams } from "react-router-dom";
 
 const statusLabels: Record<string, string> = {
   PICKUP_SCHEDULED: "Pickup Scheduled",
-  PICKED_UP: "Picked Up",
+  AT_WAREHOUSE: "At Warehouse",
   IN_TRANSIT: "In Transit",
   OUT_FOR_DELIVERY: "Out for Delivery",
   DELIVERED: "Delivered",
-  FAILED_ATTEMPT: "Failed Attempt",
-  RETURNED: "Returned",
+  RETURNED_TO_SENDER: "Returned to Sender",
+  FAILED_DELIVERY: "Failed Delivery",
   CANCELED: "Canceled",
 };
 
 const statusColors: Record<string, string> = {
-  PICKUP_SCHEDULED: "#666",
-  PICKED_UP: "#f59e0b",
-  IN_TRANSIT: "#3b82f6",
-  OUT_FOR_DELIVERY: "#8b5cf6",
+  PICKUP_SCHEDULED: "#6366f1",
+  AT_WAREHOUSE: "#059669",
+  IN_TRANSIT: "#f59e0b",
+  OUT_FOR_DELIVERY: "#3b82f6",
   DELIVERED: "#10b981",
-  FAILED_ATTEMPT: "#ef4444",
-  RETURNED: "#6b7280",
-  CANCELED: "#64748b",
+  RETURNED_TO_SENDER: "#ef4444",
+  FAILED_DELIVERY: "#f97316",
+  CANCELED: "#6b7280",
 };
 
 export default function TrackConsignment() {
@@ -38,7 +38,7 @@ export default function TrackConsignment() {
   
   const trackQuery = trpc.consignment.track.useQuery(
     { trackingCode: searchCode },
-    { enabled: !!searchCode }
+    { enabled: !!searchCode, staleTime: 0, refetchOnWindowFocus: false }
   );
 
   const handleSearch = (e: React.FormEvent) => {
@@ -161,164 +161,224 @@ export default function TrackConsignment() {
           </div>
         )}
 
-        {trackQuery.data && (
-          <div style={{ 
-            background: "rgba(255, 255, 255, 0.75)", 
-            border: "1px solid rgba(0, 150, 255, 0.25)", 
-            borderRadius: "16px",
-            padding: "32px",
-            backdropFilter: "blur(24px)",
-            boxShadow: "0 8px 32px rgba(0, 150, 255, 0.12), 0 0 20px rgba(0, 180, 255, 0.08), inset 0 0 20px rgba(255, 255, 255, 0.05)"
-          }}>
-            <div style={{ 
-              display: "flex", 
-              justifyContent: "space-between", 
-              alignItems: "flex-start", 
-              marginBottom: "32px",
-              paddingBottom: "24px",
-              borderBottom: "1px solid rgba(0, 150, 255, 0.2)"
-            }}>
-              <div>
-                <p style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", color: "#999", marginBottom: "4px" }}>
-                  Tracking Code
-                </p>
-                <p style={{ fontSize: "28px", fontWeight: 500, letterSpacing: "-0.02em" }}>
-                  {trackQuery.data.consignment.trackingCode}
-                </p>
-              </div>
-              <div style={{ textAlign: "right" }}>
-                <p style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", color: "#999", marginBottom: "8px" }}>
-                  Current Status
-                </p>
-                <span style={{
-                  display: "inline-block",
-                  padding: "8px 16px",
-                  backgroundColor: statusColors[trackQuery.data.consignment.status],
-                  color: "#fff",
-                  fontSize: "13px",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.1em",
-                  borderRadius: "20px",
-                  boxShadow: "0 0 10px rgba(0, 180, 255, 0.3)"
+        {trackQuery.data && (() => {
+          const data = trackQuery.data;
+          return (
+            <>
+              <div style={{ 
+                background: "rgba(255, 255, 255, 0.75)", 
+                border: "1px solid rgba(0, 150, 255, 0.25)", 
+                borderRadius: "16px",
+                padding: "32px",
+                marginBottom: "32px",
+                backdropFilter: "blur(24px)",
+                boxShadow: "0 8px 32px rgba(0, 150, 255, 0.12), 0 0 20px rgba(0, 180, 255, 0.08), inset 0 0 20px rgba(255, 255, 255, 0.05)"
+              }}>
+                <div style={{ 
+                  display: "flex", 
+                  justifyContent: "space-between", 
+                  alignItems: "flex-start", 
+                  marginBottom: "32px",
+                  paddingBottom: "24px",
+                  borderBottom: "1px solid rgba(0, 150, 255, 0.2)"
                 }}>
-                  {statusLabels[trackQuery.data.consignment.status]}
-                </span>
-              </div>
-            </div>
-
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "24px", marginBottom: "40px" }}>
-              <div>
-                <p style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", color: "#999" }}>
-                  Origin
-                </p>
-                <p style={{ fontSize: "16px", marginTop: "4px" }}>
-                  {trackQuery.data.consignment.origin}
-                </p>
-              </div>
-              <div>
-                <p style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", color: "#999" }}>
-                  Destination
-                </p>
-                <p style={{ fontSize: "16px", marginTop: "4px" }}>
-                  {trackQuery.data.consignment.destination}
-                </p>
-              </div>
-              <div>
-                <p style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", color: "#999" }}>
-                  Service Type
-                </p>
-                <p style={{ fontSize: "16px", marginTop: "4px" }}>
-                  {trackQuery.data.consignment.serviceType.replace(/_/g, " ")}
-                </p>
-              </div>
-              <div>
-                <p style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", color: "#999" }}>
-                  Created
-                </p>
-                <p style={{ fontSize: "16px", marginTop: "4px" }}>
-                  {new Date(trackQuery.data.consignment.createdAt).toLocaleDateString()}
-                </p>
-              </div>
-              {trackQuery.data.consignment.shipmentDate && (
-                <div>
-                  <p style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", color: "#999" }}>
-                    Shipment Date
-                  </p>
-                  <p style={{ fontSize: "16px", marginTop: "4px" }}>
-                    {new Date(trackQuery.data.consignment.shipmentDate).toLocaleString()}
-                  </p>
-                </div>
-              )}
-              {trackQuery.data.consignment.receivingDate && (
-                <div>
-                  <p style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", color: "#999" }}>
-                    Receiving Date
-                  </p>
-                  <p style={{ fontSize: "16px", marginTop: "4px" }}>
-                    {new Date(trackQuery.data.consignment.receivingDate).toLocaleString()}
-                  </p>
-                </div>
-              )}
-            </div>
-
-            <h2 style={{ 
-              fontSize: "20px", 
-              textTransform: "uppercase", 
-              letterSpacing: "0.1em", 
-              marginBottom: "24px"
-            }}>
-              Status Updates
-            </h2>
-            <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-              {trackQuery.data.updates.slice().reverse().map((update, index) => (
-                <div 
-                  key={update.id} 
-                  style={{ 
-                    display: "flex", 
-                    gap: "20px",
-                    opacity: index === 0 ? 1 : 0.7
-                  }}
-                >
-                  <div style={{ flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center" }}>
-                    <div style={{
-                      width: "16px",
-                      height: "16px",
-                      borderRadius: "50%",
-                      backgroundColor: index === 0 ? statusColors[update.status] : "#999",
-                      border: index === 0 ? "3px solid rgba(0, 150, 255, 0.5)" : "none",
-                      boxShadow: index === 0 ? "0 0 15px rgba(0, 180, 255, 0.4)" : "none"
-                    }} />
-                    {index < trackQuery.data.updates.length - 1 && (
-                      <div style={{ width: "2px", flex: 1, backgroundColor: "rgba(0, 150, 255, 0.2)", marginTop: "8px" }} />
-                    )}
+                  <div>
+                    <p style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", color: "#999", marginBottom: "4px" }}>
+                      Tracking Code
+                    </p>
+                    <p style={{ fontSize: "28px", fontWeight: 500, letterSpacing: "-0.02em" }}>
+                      {data.consignment.trackingCode}
+                    </p>
                   </div>
-                  <div style={{ flex: 1, paddingBottom: "24px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                      <div>
-                        <p style={{ fontSize: "16px", fontWeight: 500 }}>
-                          {statusLabels[update.status]}
-                        </p>
-                        {update.location && (
-                          <p style={{ fontSize: "14px", color: "#666", marginTop: "4px" }}>
-                            {update.location}
-                          </p>
-                        )}
-                        {update.description && (
-                          <p style={{ fontSize: "14px", color: "#444", marginTop: "8px" }}>
-                            {update.description}
-                          </p>
-                        )}
-                      </div>
-                      <p style={{ fontSize: "13px", color: "#999", whiteSpace: "nowrap" }}>
-                        {new Date(update.createdAt).toLocaleString()}
+                  <div style={{ textAlign: "right" }}>
+                    <p style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", color: "#999", marginBottom: "8px" }}>
+                      Current Status
+                    </p>
+                    <span style={{
+                      display: "inline-block",
+                      padding: "8px 16px",
+                      backgroundColor: statusColors[data.consignment.status],
+                      color: "#fff",
+                      fontSize: "13px",
+                      textTransform: "uppercase",
+                      letterSpacing: "0.1em",
+                      borderRadius: "20px",
+                      boxShadow: "0 0 10px rgba(0, 180, 255, 0.3)"
+                    }}>
+                      {statusLabels[data.consignment.status]}
+                    </span>
+                  </div>
+                </div>
+
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "24px", marginBottom: "40px" }}>
+                  <div>
+                    <p style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", color: "#999" }}>
+                      Origin
+                    </p>
+                    <p style={{ fontSize: "16px", marginTop: "4px" }}>
+                      {data.consignment.origin}
+                    </p>
+                  </div>
+                  <div>
+                    <p style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", color: "#999" }}>
+                      Destination
+                    </p>
+                    <p style={{ fontSize: "16px", marginTop: "4px" }}>
+                      {data.consignment.destination}
+                    </p>
+                  </div>
+                  <div>
+                    <p style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", color: "#999" }}>
+                      Service Type
+                    </p>
+                    <p style={{ fontSize: "16px", marginTop: "4px" }}>
+                      {data.consignment.serviceType.replace(/_/g, " ")}
+                    </p>
+                  </div>
+                  <div>
+                    <p style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", color: "#999" }}>
+                      Created
+                    </p>
+                    <p style={{ fontSize: "16px", marginTop: "4px" }}>
+                      {new Date(data.consignment.createdAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                  {data.consignment.shipmentDate && (
+                    <div>
+                      <p style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", color: "#999" }}>
+                        Shipment Date
+                      </p>
+                      <p style={{ fontSize: "16px", marginTop: "4px" }}>
+                        {new Date(data.consignment.shipmentDate).toLocaleString()}
                       </p>
                     </div>
+                  )}
+                  {data.consignment.receivingDate && (
+                    <div>
+                      <p style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.1em", color: "#999" }}>
+                        Receiving Date
+                      </p>
+                      <p style={{ fontSize: "16px", marginTop: "4px" }}>
+                        {new Date(data.consignment.receivingDate).toLocaleString()}
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                <h2 style={{ 
+                  fontSize: "20px", 
+                  textTransform: "uppercase", 
+                  letterSpacing: "0.1em", 
+                  marginBottom: "24px"
+                }}>
+                  Status Updates
+                </h2>
+                <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+                  {data.updates.slice().reverse().map((update, index) => (
+                    <div 
+                      key={update.id} 
+                      style={{ 
+                        display: "flex", 
+                        gap: "20px",
+                        opacity: index === 0 ? 1 : 0.7
+                      }}
+                    >
+                      <div style={{ flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center" }}>
+                        <div style={{
+                          width: "16px",
+                          height: "16px",
+                          borderRadius: "50%",
+                          backgroundColor: index === 0 ? statusColors[update.status] : "#999",
+                          border: index === 0 ? "3px solid rgba(0, 150, 255, 0.5)" : "none",
+                          boxShadow: index === 0 ? "0 0 15px rgba(0, 180, 255, 0.4)" : "none"
+                        }} />
+                        {index < data.updates.length - 1 && (
+                          <div style={{ width: "2px", flex: 1, backgroundColor: "rgba(0, 150, 255, 0.2)", marginTop: "8px" }} />
+                        )}
+                      </div>
+                      <div style={{ flex: 1, paddingBottom: "24px" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                          <div>
+                            <p style={{ fontSize: "16px", fontWeight: 500 }}>
+                              {statusLabels[update.status]}
+                            </p>
+                            {update.location && (
+                              <p style={{ fontSize: "14px", color: "#666", marginTop: "4px" }}>
+                                {update.location}
+                              </p>
+                            )}
+                            {update.description && (
+                              <p style={{ fontSize: "14px", color: "#444", marginTop: "8px" }}>
+                                {update.description}
+                              </p>
+                            )}
+                          </div>
+                          <p style={{ fontSize: "13px", color: "#999", whiteSpace: "nowrap" }}>
+                            {new Date(update.createdAt).toLocaleString()}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {data.media.length > 0 && (
+                <div style={{ 
+                  background: "rgba(255, 255, 255, 0.75)", 
+                  border: "1px solid rgba(0, 150, 255, 0.25)", 
+                  borderRadius: "16px",
+                  padding: "32px",
+                  backdropFilter: "blur(24px)",
+                  boxShadow: "0 8px 32px rgba(0, 150, 255, 0.12), 0 0 20px rgba(0, 180, 255, 0.08), inset 0 0 20px rgba(255, 255, 255, 0.05)"
+                }}>
+                  <h2 style={{ 
+                    fontSize: "20px", 
+                    textTransform: "uppercase", 
+                    letterSpacing: "0.1em", 
+                    marginBottom: "24px"
+                  }}>
+                    Media
+                  </h2>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "16px" }}>
+                    {data.media.map((item) => (
+                      <div key={item.id} style={{
+                        background: "white",
+                        borderRadius: "10px",
+                        overflow: "hidden",
+                        border: "1px solid rgba(0,150,255,0.1)",
+                        display: "flex",
+                        flexDirection: "column"
+                      }}>
+                        {item.mediaType === "IMAGE" ? (
+                          <img
+                            src={item.url}
+                            alt={item.caption || "Consignment media"}
+                            style={{ width: "100%", height: "180px", objectFit: "cover" }}
+                            loading="lazy"
+                          />
+                        ) : (
+                          <video
+                            src={item.url}
+                            style={{ width: "100%", height: "180px", objectFit: "cover" }}
+                            controls
+                          />
+                        )}
+                        {item.caption && (
+                          <div style={{ padding: "12px" }}>
+                            <p style={{ fontSize: "13px", margin: 0, color: "#444" }}>
+                              {item.caption}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    ))}
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
-        )}
+              )}
+            </>
+          );
+        })()}
       </div>
     </div>
   );

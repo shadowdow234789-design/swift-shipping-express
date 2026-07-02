@@ -20,7 +20,7 @@ export const shippingQuoteRouter = createRouter({
     )
     .mutation(async ({ input }) => {
       const db = getDb();
-      const result = await db.insert(quoteRequests).values({
+      const [insertedQuote] = await db.insert(quoteRequests).values({
         userId: input.userId ?? null,
         shipmentType: input.serviceType, // map serviceType to shipmentType (matches schema.ts)
         origin: input.origin,
@@ -29,7 +29,7 @@ export const shippingQuoteRouter = createRouter({
         description: input.message ?? null,
         customerName: input.fullName,
         customerEmail: input.email,
-      });
-      return { id: Number(result.lastInsertRowid), success: true };
+      }).returning();
+      return { id: insertedQuote.id, success: true };
     }),
 });

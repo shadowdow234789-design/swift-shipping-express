@@ -3,11 +3,9 @@ import {
   text,
   integer,
   boolean,
-  date,
   timestamp,
   varchar,
   json,
-  unique,
   index,
   serial,
 } from "drizzle-orm/pg-core";
@@ -19,12 +17,12 @@ export type UserStatus = (typeof userStatusEnum)[number];
 
 export const consignmentStatusEnum = [
   "PICKUP_SCHEDULED",
-  "PICKED_UP",
+  "AT_WAREHOUSE",
   "IN_TRANSIT",
   "OUT_FOR_DELIVERY",
   "DELIVERED",
-  "FAILED_ATTEMPT",
-  "RETURNED",
+  "RETURNED_TO_SENDER",
+  "FAILED_DELIVERY",
   "CANCELED",
 ] as const;
 export type ConsignmentStatus = (typeof consignmentStatusEnum)[number];
@@ -38,6 +36,9 @@ export const serviceTypeEnum = [
   "EXPRESS_COURIER",
 ] as const;
 export type ServiceType = (typeof serviceTypeEnum)[number];
+
+export const mediaTypeEnum = ["IMAGE", "VIDEO"] as const;
+export type MediaType = (typeof mediaTypeEnum)[number];
 
 // ── Users Table ───────────────────────────────────────────────────────────────
 export const users = pgTable("users", {
@@ -121,12 +122,34 @@ export const consignmentStatusUpdates = pgTable("consignment_status_updates", {
   status: varchar("status", { length: 50, enum: consignmentStatusEnum }).notNull(),
   location: varchar("location", { length: 255 }),
   description: text("description"),
+  adminUserId: integer("admin_user_id").references(() => users.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (table) => {
   return {
     consignmentIdIdx: index("idx_consignment_updates_consignment_id").on(table.consignmentId),
+    adminUserIdIdx: index("idx_consignment_updates_admin_user_id").on(table.adminUserId),
   };
 });
 
 export type ConsignmentStatusUpdate = InferSelectModel<typeof consignmentStatusUpdates>;
 export type InsertConsignmentStatusUpdate = InferInsertModel<typeof consignmentStatusUpdates>;
+
+// ── Consignment Media Table ────────────────────────────────────────────────────────
+export const consignmentMedia = pgTable("consignment_media", {
+  id: serial("id").primaryKey(),
+  consignmentId: integer("consignment_id").notNull().references(() => consignments.id, { onDelete: "cascade" }),
+  mediaType: varchar("media_type", { length: 20, enum: mediaTypeEnum }).notNull(),
+  url: varchar("url", { length: 2048 }).notNull(),
+  caption: text("caption"),
+  isVisible: boolean("is_visible").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+}, (table) => {
+  return {
+    consignmentIdIdx: index("idx_consignment_media_consignment_id").on(table.consignmentId),
+    isVisibleIdx: index("idx_consignment_media_is_visible").on(table.isVisible),
+  };
+});
+
+export type ConsignmentMedia = InferSelectModel<typeof consignmentMedia>;
+export type InsertConsignmentMedia = InferInsertModel<typeof consignmentMedia>;

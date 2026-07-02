@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { trpc } from '@/providers/trpc'
+import { useAuth } from '@/hooks/useAuth'
 
 const vertexShader = `
 varying vec2 vUv;
@@ -47,6 +48,7 @@ void main() {
 `
 
 export default function Hero() {
+  const { user } = useAuth()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const canvasHostRef = useRef<HTMLDivElement>(null)
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null)

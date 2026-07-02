@@ -35,3 +35,7 @@ node_modules
 
 # Local Netlify folder
 .netlify
+
+# Uploaded media (keep the folder with .gitkeep)
+public/uploads/*
+!public/uploads/.gitkeep
